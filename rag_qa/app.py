@@ -9,6 +9,7 @@ from shared.logger import StepLogger
 from shared.vector_store import VectorStore
 from rag_qa.ingestion import extract_text, chunk_text
 from rag_qa.answer import answer_questions
+from shared.ui import render_log_panel
 # ---------- One-time setup (survives re-runs) ----------
 if "logger" not in st.session_state:
     st.session_state.logger = StepLogger()
@@ -80,20 +81,6 @@ with col_chat:
             st.markdown(f"**Chunk {h['chunk_index']} **(similarity {h['score']})")
             st.caption(h["text"])
 
-ICONS = {
-    "extraction": "📥", "chunking": "✂️", "embedding": "🧮",
-    "vector_store": "🗄️", "retrieval": "🔍", "prompt": "📝",
-    "llm_call": "🤖", "answer": "✅", "error": "❌",
-}
-
 with col_logs:
-  st.subheader("What happened")
-  with st.expander("show me what happened", expanded= True):
-    events= logger.get_events()
-    if not events:
-      st.write("No events yet")
-    for e in events:
-      icon= ICONS.get(e["stage"], ".")
-      st.markdown(f"'{e['timestamp']}' {icon} **{e['stage']}**")
-      st.caption(e["detail"])
+    render_log_panel(logger)
       
